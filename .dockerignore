@@ -1,0 +1,16 @@
+# Git
+.git
+.gitignore
+
+# Go
+chat.db
+server
+*.exe
+
+# Node
+web/node_modules
+web/dist
+
+# Docker
+docker-compose.yml
+Dockerfile

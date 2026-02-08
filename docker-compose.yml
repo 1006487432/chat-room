@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    image: lan-chat:latest
+    container_name: lan-chat
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+    environment:
+      - GIN_MODE=release

@@ -1,0 +1,27 @@
+
+> web@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 3 modules transformed.
+[31m✗[39m Build failed in 72ms
+[31merror during build:
+[31m[vite:css] Failed to load PostCSS config (searchPath: D:/misc/chat-room/web): [Error] Loading PostCSS Plugin failed: Cannot find module 'caniuse-lite/dist/unpacker/agents'
+Require stack:
+- D:\misc\chat-room\web\node_modules\browserslist\index.js
+- D:\misc\chat-room\web\node_modules\autoprefixer\lib\autoprefixer.js
+
+(@D:\misc\chat-room\web\postcss.config.js)
+Error: Loading PostCSS Plugin failed: Cannot find module 'caniuse-lite/dist/unpacker/agents'
+Require stack:
+- D:\misc\chat-room\web\node_modules\browserslist\index.js
+- D:\misc\chat-room\web\node_modules\autoprefixer\lib\autoprefixer.js
+
+(@D:\misc\chat-room\web\postcss.config.js)
+    at load (file:///D:/misc/chat-room/web/node_modules/vite/dist/node/chunks/config.js:7660:10)
+    at async Promise.all (index 1)
+    at async plugins (file:///D:/misc/chat-room/web/node_modules/vite/dist/node/chunks/config.js:7682:11)
+    at async processResult (file:///D:/misc/chat-room/web/node_modules/vite/dist/node/chunks/config.js:7721:13)[31m
+file: [36mD:/misc/chat-room/web/src/index.css[31m
+[39m
