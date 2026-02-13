@@ -24,7 +24,8 @@ function App() {
     // We want to ensure we don't clear the new socket if the old one closes.
 
     // Construct new URL
-    const wsUrl = `ws://localhost:8080/api/ws?username=${encodeURIComponent(user.name)}&room_id=${currentRoom}`;
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/api/ws?username=${encodeURIComponent(user.name)}&room_id=${currentRoom}`;
     console.log('Connecting to:', wsUrl);
 
     // Close existing socket if any (safety check, though cleanup should have handled it)
