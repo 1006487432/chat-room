@@ -21,7 +21,8 @@ const ChatInput = () => {
         const msg = {
             content: text,
             type: type,
-            file_path: filePath
+            file_path: filePath,
+            avatar: user?.avatar || ''
         };
         console.log('Sending payload:', msg);
         socket.send(JSON.stringify(msg));

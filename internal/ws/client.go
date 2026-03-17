@@ -40,6 +40,9 @@ type Client struct {
 
 	// Username
 	Username string
+
+	// Avatar path
+	Avatar string
 }
 
 func (c *Client) ReadPump() {
@@ -64,6 +67,7 @@ func (c *Client) ReadPump() {
 			Content  string `json:"content"`
 			Type     string `json:"type"`
 			FilePath string `json:"file_path"`
+			Avatar   string `json:"avatar"`
 			// RoomID is ignored from payload, we use c.RoomID
 		}
 		if err := json.Unmarshal(message, &input); err != nil {
@@ -82,7 +86,7 @@ func (c *Client) ReadPump() {
 			senderName = "Anonymous"
 		}
 
-		savedMsg, err := c.Hub.ChatService.SaveMessage(input.Content, senderName, roomID, input.Type, input.FilePath)
+		savedMsg, err := c.Hub.ChatService.SaveMessage(input.Content, senderName, input.Avatar, roomID, input.Type, input.FilePath)
 		if err != nil {
 			log.Printf("error saving message: %v", err)
 			continue
@@ -121,20 +125,16 @@ func (c *Client) WritePump() {
 				return
 			}
 
-			w, err := c.Conn.NextWriter(websocket.TextMessage)
-			if err != nil {
+			if err := c.Conn.WriteMessage(websocket.TextMessage, message); err != nil {
 				return
 			}
-			w.Write(message)
 
-			// Add queued chat messages to the current websocket message.
+			// Send queued messages as separate WebSocket frames
 			n := len(c.Send)
 			for i := 0; i < n; i++ {
-				w.Write(<-c.Send)
-			}
-
-			if err := w.Close(); err != nil {
-				return
+				if err := c.Conn.WriteMessage(websocket.TextMessage, <-c.Send); err != nil {
+					return
+				}
 			}
 		case <-ticker.C:
 			c.Conn.SetWriteDeadline(time.Now().Add(writeWait))

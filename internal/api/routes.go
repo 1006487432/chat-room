@@ -7,7 +7,14 @@ import (
 func SetupRoutes(r *gin.Engine, handler *Handler) {
 	// Serve frontend static files
 	r.Static("/assets", "web/dist/assets")
-	r.Static("/uploads", "uploads")
+
+	// Serve uploads with Content-Disposition: attachment for non-image files
+	r.GET("/uploads/:filename", func(c *gin.Context) {
+		filename := c.Param("filename")
+		filepath := "uploads/" + filename
+		c.File(filepath)
+	})
+
 	r.NoRoute(func(c *gin.Context) {
 		c.File("web/dist/index.html")
 	})
@@ -18,15 +25,32 @@ func SetupRoutes(r *gin.Engine, handler *Handler) {
 			c.JSON(200, gin.H{"message": "pong"})
 		})
 
-		// We'll handle WS in main for now or pass hub here?
-		// For now let's keep WS in main or pass hub to SetupRoutes.
-		// Actually, let's just handle REST API here.
+		apiGroup.POST("/login", handler.HandleLogin)
 
-		apiGroup.POST("/upload", handler.UploadFile)
-		apiGroup.GET("/files", handler.GetFiles)
-		apiGroup.GET("/messages", handler.GetMessages)
+		// Protected routes
+		protected := apiGroup.Group("/")
+		protected.Use(AuthMiddleware())
+		{
+			protected.POST("/upload", handler.UploadFile)
+			protected.GET("/files", handler.GetFiles)
+			protected.GET("/messages", handler.GetMessages)
 
-		apiGroup.POST("/rooms", handler.CreateRoom)
-		apiGroup.GET("/rooms", handler.GetRooms)
+			protected.POST("/rooms", handler.CreateRoom)
+			protected.GET("/rooms", handler.GetRooms)
+			protected.DELETE("/rooms/:id", handler.DeleteRoom)
+
+			// Global Setting
+			protected.GET("/global_ip", handler.GetGlobalIP)
+			protected.PUT("/global_ip", handler.UpdateGlobalIP)
+
+			// QuickLinks
+			protected.GET("/quicklinks", handler.GetQuickLinks)
+			protected.POST("/quicklinks", handler.AddQuickLink)
+			protected.PUT("/quicklinks/:id", handler.UpdateQuickLink)
+			protected.DELETE("/quicklinks/:id", handler.DeleteQuickLink)
+
+			// Message operations
+			protected.DELETE("/messages/:id", handler.DeleteMessage)
+		}
 	}
 }

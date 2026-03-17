@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { useChatStore } from '../../store';
-import { Hash, LogOut, Plus } from 'lucide-react';
-import { getRooms, createRoom } from '../../api';
+import { Hash, LogOut, Plus, Trash2 } from 'lucide-react';
+import { getRooms, createRoom, deleteRoom } from '../../api';
+import QuickLinks from './QuickLinks';
+import OnlineUsers from './OnlineUsers';
 
 const Sidebar = () => {
     const { user, currentRoom, setCurrentRoom, setUser, rooms, setRooms, addRoom } = useChatStore();
+    const removeRoom = useChatStore(s => s.removeRoom);
 
     useEffect(() => {
         getRooms().then((fetchedRooms) => {
@@ -29,6 +32,22 @@ const Sidebar = () => {
                 console.error('Failed to create room:', error);
                 alert('Failed to create room');
             }
+        }
+    };
+
+    const handleDeleteRoom = async (roomId: string, roomName: string) => {
+        if (roomName === 'General') return;
+        if (!confirm(`确定删除房间 "${roomName}"？`)) return;
+        try {
+            await deleteRoom(roomId);
+            removeRoom(roomId);
+            if (currentRoom === roomId) {
+                const remaining = rooms.filter(r => r.ID !== roomId);
+                setCurrentRoom(remaining[0]?.ID || 'general');
+            }
+        } catch (error) {
+            console.error('Failed to delete room:', error);
+            alert('Failed to delete room');
         }
     };
 
@@ -70,15 +89,29 @@ const Sidebar = () => {
                     <button
                         key={room.ID}
                         onClick={() => setCurrentRoom(room.ID)}
-                        className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all ${currentRoom === room.ID
+                        className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center gap-3 transition-all group/room ${currentRoom === room.ID
                             ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20 font-medium'
                             : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                             }`}
                     >
                         <Hash size={18} className={currentRoom === room.ID ? 'text-blue-200' : 'text-slate-500'} />
-                        <span className="truncate">{room.Name}</span>
+                        <span className="truncate flex-1">{room.Name}</span>
+                        {room.Name !== 'General' && (
+                            <span
+                                onClick={(e) => { e.stopPropagation(); handleDeleteRoom(room.ID, room.Name); }}
+                                className="opacity-0 group-hover/room:opacity-100 p-1 hover:bg-red-500/20 rounded transition-all cursor-pointer"
+                            >
+                                <Trash2 size={14} className="text-red-400" />
+                            </span>
+                        )}
                     </button>
                 ))}
+
+                {/* Quick Links Section */}
+                <QuickLinks />
+
+                {/* Online Users */}
+                <OnlineUsers />
             </div>
 
             <div className="p-4 border-t border-slate-800">

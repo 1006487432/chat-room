@@ -8,6 +8,9 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+// TokenValidator is a function that validates a token and returns the username
+type TokenValidator func(token string) (string, bool)
+
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
@@ -17,15 +20,31 @@ var upgrader = websocket.Upgrader{
 }
 
 // HandleWebSocket handles websocket requests from the peer.
-func HandleWebSocket(hub *Hub, c *gin.Context) {
-	username := c.Query("username")
-	if username == "" {
-		username = "Anonymous"
+func HandleWebSocket(hub *Hub, validateToken TokenValidator, c *gin.Context) {
+	// Validate token
+	token := c.Query("token")
+	if token == "" {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Token required"})
+		return
 	}
+
+	tokenUsername, valid := validateToken(token)
+	if !valid {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid token"})
+		return
+	}
+
+	username := c.Query("username")
+	if username == "" || username != tokenUsername {
+		username = tokenUsername
+	}
+
 	roomID := c.Query("room_id")
 	if roomID == "" {
 		roomID = "general"
 	}
+
+	avatar := c.Query("avatar")
 
 	conn, err := upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
@@ -39,11 +58,10 @@ func HandleWebSocket(hub *Hub, c *gin.Context) {
 		RoomID:   roomID,
 		Addr:     conn.RemoteAddr().String(),
 		Username: username,
+		Avatar:   avatar,
 	}
 	client.Hub.Register <- client
 
-	// Allow collection of memory referenced by the caller by doing all work in
-	// new goroutines.
 	go client.WritePump()
 	go client.ReadPump()
 }

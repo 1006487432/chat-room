@@ -4,7 +4,7 @@ services:
     image: lan-chat:latest
     container_name: lan-chat
     ports:
-      - "8088:8080"
+      - "8089:8080"
     volumes:
       - ./data:/app/data
       - ./uploads:/app/uploads
